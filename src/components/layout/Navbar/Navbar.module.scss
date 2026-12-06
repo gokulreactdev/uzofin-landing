@@ -1,0 +1,264 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: fluid(72px, $nav-h);
+  background: rgba(0, 0, 0, 0.36);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+  will-change: transform;
+}
+
+.scrolled {
+  background: rgba(6, 5, 12, 0.72);
+  border-bottom-color: $c-border-soft;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+// the overlay menu brings its own backdrop
+.open {
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.bar {
+  @include container;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 100%;
+}
+
+.logo {
+  flex-shrink: 0;
+  font-size: fluid(24px, 30px);
+}
+
+// Desktop links
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #c9c9d1;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 1px;
+    background: $grad-sky-violet;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s $ease-out;
+  }
+
+  @include hover {
+    color: $c-white;
+
+    &::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  &:focus-visible {
+    color: $c-white;
+  }
+}
+
+.active {
+  color: $c-white;
+  font-weight: 500;
+}
+
+.chevron {
+  transition: transform 0.35s $ease-out;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.dropdownOpen {
+  .link {
+    color: $c-white;
+  }
+
+  .chevron {
+    transform: rotate(180deg);
+  }
+
+  .panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+}
+
+.panel {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  // invisible bridge so the pointer can travel from the trigger to the panel
+  padding-top: 14px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 8px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s $ease-out,
+    visibility 0s linear 0.3s;
+
+  .dropdownOpen & {
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s $ease-out,
+      visibility 0s;
+  }
+}
+
+.panelList {
+  display: grid;
+  gap: 2px;
+  width: 280px;
+  padding: 8px;
+  border-radius: $radius-md;
+  @include glass(0.04);
+  background: rgba(14, 12, 24, 0.82);
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+}
+
+.panelLink {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: $radius-sm;
+  transition: background-color 0.25s ease;
+
+  @include hover {
+    background: rgba(255, 255, 255, 0.06);
+
+    .panelLabel {
+      color: $c-white;
+    }
+  }
+
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.06);
+    outline-offset: -2px;
+  }
+}
+
+.panelLabel {
+  font-size: 15px;
+  font-weight: 500;
+  color: #e4e4ea;
+  transition: color 0.25s ease;
+}
+
+.panelDesc {
+  font-size: 13px;
+  color: $c-text-dim;
+}
+
+// Right side
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cta {
+  min-width: 192px;
+}
+
+.burger {
+  position: relative;
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid $c-border;
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.3s ease;
+
+  @include hover {
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.burgerLine {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 1.5px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: $c-white;
+  transition: transform 0.45s $ease-out;
+
+  &:nth-child(1) {
+    transform: translateY(-3.5px);
+  }
+
+  &:nth-child(2) {
+    transform: translateY(3.5px);
+  }
+
+  .open & {
+    &:nth-child(1) {
+      transform: rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      transform: rotate(-45deg);
+    }
+  }
+}
+
+@include bp($bp-lg) {
+  .links {
+    gap: 24px;
+  }
+}
+
+@include bp($bp-md) {
+  .nav,
+  .cta {
+    display: none;
+  }
+
+  .burger {
+    display: block;
+  }
+}

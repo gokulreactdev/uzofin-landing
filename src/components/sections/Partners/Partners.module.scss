@@ -1,0 +1,133 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.partners {
+  --gap: 56px;
+  --logo-scale: 1;
+
+  position: relative;
+  padding-top: fluid(28px, 35px);
+  padding-bottom: fluid(64px, 100px);
+}
+
+.head {
+  @include container;
+}
+
+.heading {
+  font-size: fluid(12px, 20px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  color: $c-sky;
+}
+
+.row {
+  @include container;
+  margin-top: fluid(24px, 32px);
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.clone {
+  display: none;
+}
+
+.item {
+  flex-shrink: 0;
+  opacity: 0.85;
+  transition: opacity 0.35s ease;
+
+  @include hover {
+    opacity: 1;
+
+    .logo {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+.logo {
+  width: calc(var(--w) * var(--logo-scale) * 1px);
+  height: auto;
+  transition: transform 0.45s $ease-out;
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@include bp($bp-md) {
+  .partners {
+    --logo-scale: 0.85;
+  }
+
+  .row {
+    max-width: none;
+    padding-inline: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 28s linear infinite;
+
+    &:hover {
+      animation-play-state: paused;
+    }
+  }
+
+  // trailing padding keeps the seam between the two copies the same as the gap
+  .list {
+    gap: var(--gap);
+    padding-right: var(--gap);
+  }
+
+  .clone {
+    display: flex;
+  }
+}
+
+@include bp($bp-xs) {
+  .partners {
+    --gap: 40px;
+    --logo-scale: 0.72;
+  }
+}
+
+// no movement: show the logos as a centred, wrapping group instead
+@media (prefers-reduced-motion: reduce) and (max-width: $bp-md) {
+  .row {
+    padding-inline: 20px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .track {
+    width: auto;
+    animation: none;
+  }
+
+  .list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px 32px;
+    padding-right: 0;
+  }
+
+  .clone {
+    display: none;
+  }
+}

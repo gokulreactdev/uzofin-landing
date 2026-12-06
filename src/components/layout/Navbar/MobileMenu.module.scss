@@ -1,0 +1,98 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: none;
+  // GSAP flips this on open; keeps it out of the way before the timeline exists
+  visibility: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(123, 44, 245, 0.28), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(79, 181, 154, 0.14), transparent 60%),
+    rgba(4, 3, 9, 0.94);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+
+  @include bp($bp-md) {
+    display: block;
+  }
+}
+
+.inner {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  min-height: 100%;
+  padding-top: calc(#{fluid(72px, $nav-h)} + 32px);
+  padding-bottom: 40px;
+}
+
+.list {
+  display: grid;
+  gap: 28px;
+}
+
+.item {
+  border-bottom: 1px solid $c-border-soft;
+  padding-bottom: 24px;
+}
+
+.link,
+.groupLabel {
+  display: inline-block;
+  font-size: fluid(28px, 40px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.link {
+  color: $c-text-muted;
+  transition: color 0.3s ease;
+
+  &[aria-current='page'] {
+    @include gradient-text($grad-sky-violet);
+  }
+
+  @include hover {
+    color: $c-white;
+  }
+}
+
+.groupLabel {
+  color: $c-text-muted;
+}
+
+.subList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 12px;
+}
+
+.subLink {
+  font-size: 15px;
+  color: $c-text-dim;
+  transition: color 0.3s ease;
+
+  @include hover {
+    color: $c-white;
+  }
+
+  &:focus-visible {
+    color: $c-white;
+  }
+}
+
+.cta {
+  display: flex;
+
+  > * {
+    width: 100%;
+  }
+}

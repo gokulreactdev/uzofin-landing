@@ -1,0 +1,146 @@
+@use 'sass:math';
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: fluid(150px, 248px);
+  padding-bottom: fluid(64px, 92px);
+}
+
+// Decorative layer
+
+.decor {
+  // 1 design px on the 1728 frame; never shrinks so far the rings turn into crumbs
+  --u: clamp(0.26px, #{math.div(100vw, 1728)}, 1px);
+  // on screens wider than the frame the rings stay hooked to the frame edges
+  --edge: max(0px, (100% - #{$frame}) / 2);
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  // purple haze behind the navbar
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(calc(620 * var(--u)) calc(420 * var(--u)) at var(--edge) 0, rgba(98, 26, 176, 0.42), transparent 75%),
+      radial-gradient(calc(520 * var(--u)) calc(380 * var(--u)) at calc(100% - var(--edge)) 0, rgba(98, 26, 176, 0.3), transparent 75%);
+  }
+}
+
+.ring {
+  position: absolute;
+  // ring centre inside hero-ring.jpg (1200x626) is at (600, 24)
+  transform-origin: 50% 3.83%;
+}
+
+// Measured against the 1728 reference: ring centre sits just outside the
+// top-left / top-right corner so only one quarter of each bowl shows.
+.left {
+  top: calc(-107 * var(--u));
+  left: calc(var(--edge) - 925 * var(--u));
+  width: calc(1596 * var(--u));
+  rotate: -4deg;
+}
+
+.right {
+  top: calc(-91 * var(--u));
+  right: calc(var(--edge) - 952 * var(--u));
+  width: calc(1560 * var(--u));
+}
+
+.ringParallax {
+  will-change: transform;
+}
+
+.ringImg {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
+  transform-origin: 50% 3.83%;
+}
+
+// Content
+
+.content {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.title {
+  font-size: fluid(34px, 64px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: $c-white;
+}
+
+.mask {
+  display: block;
+  overflow: hidden;
+}
+
+.line {
+  display: block;
+}
+
+.lead {
+  max-width: 900px;
+  margin-top: fluid(20px, 36px);
+  font-size: fluid(15px, 20px);
+  line-height: 1.6;
+  color: #c7c7cf;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: fluid(14px, 34px);
+  margin-top: fluid(32px, 49px);
+}
+
+@include bp($bp-md) {
+  .title {
+    max-width: 760px;
+  }
+}
+
+@include bp($bp-sm) {
+  .hero {
+    padding-top: 160px;
+  }
+
+  // keep the rings in the corners and quieter so the copy stays readable
+  .ring {
+    opacity: 0.75;
+  }
+
+  .left {
+    top: calc(-160 * var(--u));
+    left: calc(var(--edge) - 1010 * var(--u));
+  }
+
+  .right {
+    top: calc(-150 * var(--u));
+    right: calc(var(--edge) - 1040 * var(--u));
+  }
+}
+
+@include bp($bp-xs) {
+  .hero {
+    padding-top: 136px;
+  }
+
+  .lead {
+    line-height: 1.65;
+  }
+}
