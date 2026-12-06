@@ -1,0 +1,141 @@
+@use 'sass:math';
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Column split and offsets measured on the 1440 content column of the design
+$col-left: 893;
+$col-right: 547;
+
+.section {
+  position: relative;
+  // keeps the glow's negative z-index inside this section
+  isolation: isolate;
+  padding-top: fluid(80px, 210px);
+  // The glow is allowed to run on behind the top of the next section,
+  // so only the horizontal overflow is cut.
+  overflow-x: clip;
+
+  @supports not (overflow: clip) {
+    overflow: hidden;
+  }
+
+  @include bp($bp-md) {
+    padding-bottom: fluid(72px, 110px);
+  }
+}
+
+.inner {
+  @include container;
+  display: grid;
+  grid-template-columns: minmax(0, #{$col-left}fr) minmax(0, #{$col-right}fr);
+  align-items: start;
+
+  @include bp($bp-md) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+.title {
+  padding-left: math.percentage(math.div(154, $col-left));
+  font-size: fluid(26px, 36px);
+  font-weight: 400;
+  line-height: 1.25;
+  color: $c-white;
+
+  @include bp($bp-md) {
+    padding-left: 0;
+  }
+}
+
+.titleLine {
+  display: block;
+}
+
+// Static box the glow is measured against; the ribbon moves inside it
+.visual {
+  position: relative;
+  width: math.percentage(math.div(597, $col-left));
+  margin-top: fluid(16px, 20px);
+  margin-left: math.percentage(math.div(83, $col-left));
+  aspect-ratio: 840 / 883;
+
+  @include bp($bp-md) {
+    width: min(60vw, 420px);
+    margin: fluid(24px, 40px) auto 0;
+  }
+}
+
+// Sized and offset relative to the ribbon so the U-curve always cradles it
+// and the second curve wraps the stats column on desktop.
+.glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 318.8%;
+  max-width: none;
+  height: auto;
+  transform: translate(-17.3%, -19.9%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.ribbonReveal {
+  width: 100%;
+  height: 100%;
+}
+
+.ribbon {
+  width: 100%;
+  height: auto;
+  will-change: transform;
+}
+
+.list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: fluid(44px, 66px);
+
+  @include bp($bp-md) {
+    align-items: center;
+    margin-top: fluid(40px, 64px);
+  }
+}
+
+.value {
+  font-size: fluid(52px, 100px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.unit {
+  font-size: 0.56em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.label {
+  margin-top: fluid(12px, 20px);
+  font-size: fluid(11px, 13px);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #d0d0d8;
+}
+
+.violet {
+  @include gradient-text(linear-gradient(90deg, #7b4dff 0%, #a9b8ff 100%));
+}
+
+.blue {
+  @include gradient-text(linear-gradient(90deg, #3f8ef0 0%, #7cc8f5 100%));
+}
+
+.teal {
+  @include gradient-text(linear-gradient(90deg, #3a8f9c 0%, #5fb7c4 100%));
+}

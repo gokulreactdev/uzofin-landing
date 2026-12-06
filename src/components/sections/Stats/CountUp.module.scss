@@ -1,0 +1,21 @@
+.root {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+// a bit of trailing room so gradient text doesn't clip the last glyph's overhang
+.sizer,
+.live {
+  padding-right: 0.08em;
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+}

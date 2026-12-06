@@ -1,0 +1,164 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  --accent: #{$c-blue};
+  --accent-glow: #{rgba($c-blue, 0.55)};
+  --accent-wash: #{rgba($c-blue, 0.08)};
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  // `translate` composes with the GSAP-driven `transform` used for the reveal
+  translate: 0 0;
+  transition: translate 0.5s $ease-out;
+
+  // Barely-there panel; on desktop it bleeds past the text column so the copy
+  // lines up with the grid exactly like the design.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -28px -24px -30px -28px;
+    z-index: -1;
+    border-radius: $radius-lg;
+    pointer-events: none;
+    transition: opacity 0.5s $ease-out;
+  }
+
+  &::before {
+    background: radial-gradient(
+      130% 100% at 0% 0%,
+      rgba(255, 255, 255, 0.035) 0%,
+      rgba(255, 255, 255, 0.012) 55%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.025);
+  }
+
+  &::after {
+    background: radial-gradient(90% 70% at 0% 0%, var(--accent-wash) 0%, transparent 70%),
+      rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    opacity: 0;
+  }
+
+  @include hover {
+    translate: 0 -6px;
+
+    &::after {
+      opacity: 1;
+    }
+
+    .title::before {
+      height: 40px;
+      box-shadow:
+        0 0 10px var(--accent-glow),
+        0 0 22px var(--accent-glow);
+    }
+  }
+
+  @include bp($bp-md) {
+    padding: fluid(22px, 28px);
+
+    &::before,
+    &::after {
+      inset: 0;
+    }
+  }
+}
+
+.blue {
+  --accent: #{$c-blue};
+  --accent-glow: #{rgba($c-blue, 0.55)};
+  --accent-wash: #{rgba($c-blue, 0.08)};
+}
+
+.yellow {
+  --accent: #{$c-yellow};
+  --accent-glow: #{rgba($c-yellow, 0.5)};
+  --accent-wash: #{rgba($c-yellow, 0.06)};
+}
+
+.violet {
+  --accent: #{$c-violet};
+  --accent-glow: #{rgba($c-violet, 0.55)};
+  --accent-wash: #{rgba($c-violet, 0.08)};
+}
+
+.green {
+  --accent: #{$c-green};
+  --accent-glow: #{rgba($c-green, 0.5)};
+  --accent-wash: #{rgba($c-green, 0.07)};
+}
+
+.title {
+  position: relative;
+  padding-left: 18px;
+  font-size: fluid(20px, 24px);
+  font-weight: 400;
+  line-height: 1.3;
+  color: $c-white;
+
+  // coloured marker bar
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 2px;
+    height: 28px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: translateY(-50%);
+    transition:
+      height 0.45s $ease-out,
+      box-shadow 0.45s $ease-out;
+  }
+}
+
+.text {
+  max-width: 345px;
+  margin-top: 14px;
+  margin-bottom: fluid(24px, 32px);
+  font-size: fluid(14px, 15px);
+  line-height: 1.73;
+  color: #c8c8d0;
+}
+
+// Keep the design's hand-set line breaks only where the column is wide enough
+.line {
+  @include bp-up($bp-lg) {
+    display: block;
+  }
+}
+
+.stat {
+  // pins the numbers to the bottom when cards are stretched to equal height
+  margin-top: auto;
+}
+
+.value {
+  font-size: fluid(20px, 24px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: $c-white;
+}
+
+.plus {
+  display: inline-block;
+  margin-right: 0.12em;
+  font-size: 0.45em;
+  line-height: 1;
+  vertical-align: top;
+}
+
+.label {
+  margin-top: 8px;
+  font-size: fluid(11px, 12px);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #a8a8b2;
+}
