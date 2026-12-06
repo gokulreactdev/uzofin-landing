@@ -1,0 +1,54 @@
+.marquee {
+  --marquee-gap: 90px;
+  --marquee-fade: 8%;
+
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--marquee-fade),
+    #000 calc(100% - var(--marquee-fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--marquee-fade),
+    #000 calc(100% - var(--marquee-fade)),
+    transparent
+  );
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+// Trailing padding equals the gap so every group has the same pitch
+.group {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--marquee-gap);
+  padding-right: var(--marquee-gap);
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // No auto-scroll, so let people swipe through the row instead
+  .marquee {
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
