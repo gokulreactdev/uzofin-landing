@@ -1,0 +1,115 @@
+@use 'sass:math';
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// The disc render (1400x650) sits at 62% scale next to an 88px heading in the
+// design. Everything below is in em of the heading so the discs stay glued to
+// the words at any font size.
+$disc-scale: 0.62;
+$title-px: 88;
+
+// source-image px -> em
+@function src($px) {
+  @return math.div($px * $disc-scale, $title-px) * 1em;
+}
+
+// design px -> em
+@function dsg($px) {
+  @return math.div($px, $title-px) * 1em;
+}
+
+.section {
+  position: relative;
+  padding-block: fluid(90px, 150px) fluid(70px, 120px);
+  overflow: hidden;
+}
+
+.inner {
+  @include container;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stage {
+  position: relative;
+  font-size: fluid(30px, 100px);
+}
+
+.title {
+  position: relative;
+  font-size: 1em;
+  font-weight: 300;
+  line-height: 1.1;
+  text-align: center;
+  letter-spacing: -0.005em;
+}
+
+// mask for the slide-up reveal; padding keeps descenders from being clipped
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  white-space: nowrap;
+}
+
+.lineInner {
+  display: inline-block;
+}
+
+.accent {
+  @include gradient-text($grad-violet-pink);
+  font-weight: 500;
+}
+
+// Each disc is a crop of the shared render. Crop boxes are in source px
+// (a little padding around the disc so its glow isn't cut).
+.disc {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  pointer-events: none;
+  // screen melts the black background into the page
+  mix-blend-mode: screen;
+}
+
+.discFloat {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: src(1400) src(650);
+  will-change: transform;
+}
+
+// centre of the disc lands at (+91, -50) from the heading's top centre
+.discTop {
+  width: src(233);
+  height: src(201);
+  margin-left: dsg(91) - src(1101.5 - 985);
+  top: dsg(-50) - src(137.5 - 37);
+
+  .discFloat {
+    background-position: (-(src(985))) (-(src(37)));
+  }
+}
+
+// centre at (-467, +172): overlapping the start of "industry"
+.discBottom {
+  width: src(260);
+  height: src(210);
+  margin-left: dsg(-467) - src(205 - 75);
+  top: dsg(172) - src(500 - 395);
+
+  .discFloat {
+    background-position: (-(src(75))) (-(src(395)));
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: fluid(14px, 30px);
+  margin-top: fluid(44px, 90px);
+}
