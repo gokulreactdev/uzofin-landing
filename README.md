@@ -3,7 +3,9 @@
 A responsive, animated build of the UzOFin landing page from the Figma file
 ("Interview Task – Senior & Head"). Built with React, SCSS modules and GSAP.
 
-**Live demo:** _add the Vercel / Netlify URL here after deploying_
+**Live demo:** https://uzofin-landing.netlify.app/
+
+**Repository:** https://github.com/gokulreactdev/uzofin-landing
 
 ## Tech stack
 
