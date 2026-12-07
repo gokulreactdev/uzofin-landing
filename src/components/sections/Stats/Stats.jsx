@@ -4,6 +4,7 @@ import { stats, statsTitle } from '@/data/stats'
 import ribbon from '@/assets/images/ribbon-sphere.png'
 import glow from '@/assets/images/stats-glow.jpg'
 import CountUp from './CountUp'
+import setupRibbonMotion from './ribbonMotion'
 import styles from './Stats.module.scss'
 
 function StatItem({ end, decimals, suffix, unit, label, tone }) {
@@ -70,29 +71,8 @@ export default function Stats() {
           scrollTrigger: { trigger: section, start: 'top 75%', once: true },
         })
 
-        // gentle idle bob, independent of scroll
-        gsap.to('[data-ribbon-float]', {
-          y: -16,
-          duration: 3.2,
-          ease: 'sine.inOut',
-          yoyo: true,
-          repeat: -1,
-        })
-
-        gsap.fromTo(
-          '[data-ribbon]',
-          { rotation: -20 },
-          {
-            rotation: 20,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1,
-            },
-          },
-        )
+        // spin / tilt / drift for the ribbon, cleaned up with the media query
+        const stopRibbon = setupRibbonMotion(section)
 
         const items = gsap.utils.toArray('[data-stat]', section)
         gsap.from(items, {
@@ -110,6 +90,8 @@ export default function Stats() {
           stagger: 0.15,
           scrollTrigger: { trigger: items[0], start: 'top 85%', once: true },
         })
+
+        return stopRibbon
       })
     },
     { scope: sectionRef },
@@ -139,17 +121,20 @@ export default function Stats() {
               data-stats-glow
             />
             <div className={styles.ribbonReveal} data-ribbon-reveal>
-              <div data-ribbon-float>
-                <img
-                  src={ribbon}
-                  alt=""
-                  className={styles.ribbon}
-                  width="840"
-                  height="883"
-                  loading="lazy"
-                  decoding="async"
-                  data-ribbon
-                />
+              <div className={styles.float} data-ribbon-float>
+                <div className={styles.tilt} data-ribbon-tilt>
+                  <span className={styles.halo} data-ribbon-halo aria-hidden="true" />
+                  <img
+                    src={ribbon}
+                    alt=""
+                    className={styles.ribbon}
+                    width="840"
+                    height="883"
+                    loading="lazy"
+                    decoding="async"
+                    data-ribbon
+                  />
+                </div>
               </div>
             </div>
           </div>
