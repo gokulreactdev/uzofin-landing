@@ -2,20 +2,22 @@
 @use '@/styles/mixins' as *;
 
 .footer {
-  padding-bottom: fluid(24px, 30px);
+  // extra room at the very end so the floating sound toggle never covers the bottom bar
+  padding-bottom: fluid(76px, 96px);
 }
 
 .inner {
   @include container;
 }
 
-// Column tracks are the design widths (638 / 246 / 216 / 246 / 94 of 1440)
-// as fractions, so they keep their rhythm as the container shrinks.
+// Column tracks follow the design widths as fractions, so they keep their
+// rhythm as the container shrinks. The last track holds the back-to-top button.
 .grid {
+  position: relative;
   display: grid;
   grid-template-columns:
-    minmax(0, 638fr) minmax(0, 246fr) minmax(0, 216fr) minmax(0, 246fr)
-    minmax(max-content, 94fr);
+    minmax(0, 560fr) minmax(0, 236fr) minmax(0, 206fr) minmax(0, 226fr)
+    minmax(max-content, 110fr) auto;
   padding-top: fluid(40px, 60px);
   border-top: 1px solid rgba(124, 92, 255, 0.35);
 
@@ -36,7 +38,7 @@
 
   @include bp($bp-md) {
     grid-column: 1 / -1;
-    padding-right: 0;
+    padding-right: 72px; // room for the back-to-top button beside it
   }
 }
 
@@ -53,12 +55,12 @@
 }
 
 .colTitle {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1.4;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: $c-blue;
+  color: #ece6ff;
 }
 
 .list {
@@ -69,7 +71,7 @@
   display: inline-block;
   font-size: 14px;
   line-height: 30px;
-  color: #c8c8d0;
+  color: #dcdce4;
   transition:
     color 0.25s ease,
     transform 0.35s $ease-out;
@@ -83,11 +85,11 @@
 .social {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding-block: 8px;
+  gap: 10px;
+  padding-block: 6px;
   font-size: 14px;
   line-height: 1;
-  color: #c8c8d0;
+  color: #dcdce4;
   transition:
     color 0.25s ease,
     transform 0.35s $ease-out;
@@ -102,14 +104,92 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  transition: background-color 0.3s ease;
+  color: $c-white;
+  background: linear-gradient(145deg, #b05cff 0%, #8a2cf0 100%);
+  box-shadow: 0 4px 14px -6px rgba(160, 80, 255, 0.8);
+  transition:
+    transform 0.35s $ease-out,
+    box-shadow 0.35s ease;
 
   .social:hover & {
-    background: rgba(124, 92, 255, 0.45);
+    transform: scale(1.1) rotate(-8deg);
+    box-shadow: 0 6px 22px -4px rgba(176, 92, 255, 0.95);
+  }
+}
+
+// Back-to-top: sits to the right of the social column on desktop
+.toTopWrap {
+  align-self: center;
+  padding-left: fluid(24px, 48px);
+
+  @include bp($bp-md) {
+    position: absolute;
+    top: fluid(40px, 60px);
+    right: 0;
+    padding-left: 0;
+  }
+}
+
+.toTop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: fluid(52px, 64px);
+  height: fluid(52px, 64px);
+  border-radius: 50%;
+  color: $c-white;
+  background: radial-gradient(circle at 35% 30%, #b46bff 0%, #8f35f2 55%, #6d15e6 100%);
+  border: 2px solid rgba(232, 190, 255, 0.85);
+  box-shadow:
+    0 0 0 4px rgba(176, 92, 255, 0.18),
+    0 10px 30px -8px rgba(150, 60, 255, 0.9);
+  transition:
+    transform 0.4s $ease-out,
+    box-shadow 0.4s ease;
+
+  // slow pulsing ring so it reads as interactive
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid rgba(200, 140, 255, 0.6);
+    animation: ring 2.4s ease-out infinite;
+    pointer-events: none;
+  }
+
+  @include hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 6px rgba(176, 92, 255, 0.25),
+      0 16px 36px -8px rgba(150, 60, 255, 1);
+
+    .toTopIcon {
+      transform: rotate(-90deg) translateX(3px);
+    }
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.95);
+  }
+}
+
+.toTopIcon {
+  transform: rotate(-90deg);
+  transition: transform 0.4s $ease-out;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
   }
 }
 
