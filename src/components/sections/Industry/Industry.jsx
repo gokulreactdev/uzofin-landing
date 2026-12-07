@@ -10,6 +10,12 @@ const AUTOPLAY_MS = 3000
 const DRAG_THRESHOLD = 6
 const SWIPE_MIN = 50
 
+// Wave: every card bobs on one travelling sine wave. Phase comes from each
+// card's live x, so the flow stays continuous while the carousel slides.
+const WAVE_PERIOD = 4.2 // seconds for one full rise and fall
+const WAVE_SPREAD = 0.85 // radians of phase between neighbouring cards
+const WAVE_TILT = 1.4 // degrees of sway at the steepest part of the wave
+
 // The track is repeated until it is long enough to fill ultra-wide screens,
 // so cards that wrap from one end to the other always do it off-screen.
 const MIN_SLIDES = 12
@@ -33,7 +39,8 @@ export default function Industry() {
   const stageRef = useRef(null)
   const trackRef = useRef(null)
   const cardRefs = useRef([])
-  const metrics = useRef({ pitch: 0, offset: 0 })
+  const panelRefs = useRef([])
+  const metrics = useRef({ pitch: 0, offset: 0, wave: 0 })
   const activeRef = useRef(0)
   const prevActive = useRef(0)
   const drag = useRef(null)
@@ -54,7 +61,8 @@ export default function Industry() {
   const target = (slot) => ({
     x: slot * metrics.current.pitch,
     // zig-zag: the centred card and every second one from it sit lower
-    y: Math.abs(slot) % 2 === 0 ? metrics.current.offset : 0,
+    // (shifted down by the wave height so a rising card never leaves the track)
+    y: (Math.abs(slot) % 2 === 0 ? metrics.current.offset : 0) + metrics.current.wave,
   })
 
   const measure = () => {
@@ -64,9 +72,10 @@ export default function Industry() {
     const css = getComputedStyle(track)
     const gap = parseFloat(css.getPropertyValue('--gap')) || 0
     const offset = parseFloat(css.getPropertyValue('--offset')) || 0
-    metrics.current = { pitch: cards[0].offsetWidth + gap, offset }
+    const wave = parseFloat(css.getPropertyValue('--wave')) || 0
+    metrics.current = { pitch: cards[0].offsetWidth + gap, offset, wave }
     const tallest = Math.max(...cards.map((card) => card.offsetHeight))
-    track.style.height = `${tallest + offset}px`
+    track.style.height = `${tallest + offset + wave * 2}px`
   }
 
   const placeAll = () => {
@@ -132,6 +141,30 @@ export default function Industry() {
     },
     { scope: sectionRef, dependencies: [active] },
   )
+
+  // Continuous up/down flow, only while the carousel is visible
+  useEffect(() => {
+    if (!inView || reduced) return undefined
+    const panels = panelRefs.current
+    const cards = cardRefs.current
+    const setY = panels.map((panel) => gsap.quickSetter(panel, 'y', 'px'))
+    const setRot = panels.map((panel) => gsap.quickSetter(panel, 'rotation', 'deg'))
+    const omega = (Math.PI * 2) / WAVE_PERIOD
+
+    const tick = (time) => {
+      const { pitch, wave } = metrics.current
+      if (!pitch) return
+      cards.forEach((card, i) => {
+        const phase = omega * time - (gsap.getProperty(card, 'x') / pitch) * WAVE_SPREAD
+        setY[i](Math.sin(phase) * wave)
+        // lean into the motion a little, like something floating on water
+        setRot[i](Math.cos(phase) * WAVE_TILT)
+      })
+    }
+
+    gsap.ticker.add(tick)
+    return () => gsap.ticker.remove(tick)
+  }, [inView, reduced])
 
   const goTo = useCallback((index) => {
     const next = ((index % TOTAL) + TOTAL) % TOTAL
@@ -264,6 +297,7 @@ export default function Industry() {
             <IndustryCard
               key={slide.key}
               cardRef={(el) => (cardRefs.current[i] = el)}
+              panelRef={(el) => (panelRefs.current[i] = el)}
               card={slide.card}
               label={`${(i % COUNT) + 1} of ${COUNT}`}
               active={i === active}

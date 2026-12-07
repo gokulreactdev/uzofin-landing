@@ -56,6 +56,7 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
+  --wave: 16px;
 
   &:active {
     cursor: grabbing;
@@ -65,25 +66,34 @@
     --card-w: 380px;
     --gap: 24px;
     --offset: 80px;
+    --wave: 12px;
   }
 
   @include bp($bp-sm) {
     --card-w: 300px;
     --gap: 16px;
     --offset: 40px;
+    --wave: 8px;
 
     min-height: 300px;
   }
 }
 
+// positioning shell, moved by the carousel
 .card {
   position: absolute;
   top: 0;
   left: 50%;
+  width: var(--card-w);
+  will-change: transform;
+}
+
+// glass box, floats on the wave
+.panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: var(--card-w);
   min-height: 318px;
   padding: 36px 44px;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -98,16 +108,20 @@
     background-color 0.5s ease,
     box-shadow 0.5s ease;
 
+  .isActive & {
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.09);
+    box-shadow: 0 24px 60px -30px rgba(139, 92, 246, 0.45);
+  }
+
+  @include hover {
+    border-color: rgba(181, 140, 255, 0.45);
+  }
+
   @include bp($bp-sm) {
     min-height: 0;
     padding: 26px 20px 30px;
   }
-}
-
-.isActive {
-  border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 24px 60px -30px rgba(139, 92, 246, 0.45);
 }
 
 .cardTitle {
